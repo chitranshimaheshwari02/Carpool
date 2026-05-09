@@ -59,7 +59,6 @@ const CreateRide = () => {
     ? getFairPriceEstimate(calculateDistance(fromCoords.lat, fromCoords.lng, toCoords.lat, toCoords.lng))
     : null;
 
-  // Auto-fill price with suggested price when coordinates are selected
   useEffect(() => {
     if (suggestedPrice && !isPriceManuallyEdited) {
       setPrice(suggestedPrice.toString());
@@ -131,8 +130,6 @@ const CreateRide = () => {
       const dateTimeString = new Date(`${date}T${time}`).toISOString();
 
       const apiUrl = getApiUrl('/api/rides/create');
-      console.log(`[CreateRide] Fetching: ${apiUrl}`);
-
       const res = await fetch(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -415,17 +412,19 @@ const CreateRide = () => {
                     )}
                   </div>
                   <div className="relative">
-                    <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <IndianRupee className={`absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 transition-colors ${isPriceManuallyEdited ? 'text-primary' : 'text-muted-foreground'}`} />
                     <Input
                       type="number"
                       min="0"
                       placeholder={suggestedPrice ? suggestedPrice.toString() : "50"}
                       value={price}
                       onChange={(e) => {
-                        setPrice(e.target.value);
+                        const val = e.target.value;
+                        setPrice(val);
                         setIsPriceManuallyEdited(true);
+                        console.log("[CreateRide] Price manually edited to:", val);
                       }}
-                      className="pl-11 h-12 bg-secondary border-0"
+                      className={`pl-11 h-12 bg-secondary transition-all ${isPriceManuallyEdited ? 'border-primary ring-1 ring-primary/20' : 'border-0'}`}
                     />
                   </div>
                   {suggestedPrice && (

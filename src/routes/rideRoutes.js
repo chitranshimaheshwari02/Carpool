@@ -31,9 +31,6 @@ const dayNameToNumber = {
 
 // CREATE RIDE
 router.post("/create", async (req, res) => {
-  console.log("[RideRoute] POST /create request received");
-  console.log("[RideRoute] Request Body Keys:", Object.keys(req.body));
-  
   try {
     const { createdBy, isRecurring, recurringDays } = req.body;
 
@@ -81,8 +78,10 @@ router.post("/create", async (req, res) => {
             // Only create if it's in the future (or very near future) and not already added for this day
             if (nextDate >= new Date(now.getTime() - 60000) && !createdDates.has(dateKey)) {
               createdDates.add(dateKey);
+              const finalPrice = Number(req.body.price);
               ridesToCreate.push({
                 ...req.body,
+                price: finalPrice,
                 time: nextDate.toISOString()
               });
             }
@@ -110,7 +109,14 @@ router.post("/create", async (req, res) => {
       });
     } else {
       // Normal single ride creation
-      const ride = await Ride.create(req.body);
+      // Explicitly ensure price is a number and log it
+      const finalPrice = Number(req.body.price);
+      console.log(`[RideRoute] Creating ride with validated price: ${finalPrice}`);
+      
+      const ride = await Ride.create({
+        ...req.body,
+        price: finalPrice
+      });
       const populatedRide = await Ride.findById(ride._id).populate(RIDE_POPULATE);
       
       try {
