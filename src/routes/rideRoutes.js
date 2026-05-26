@@ -32,7 +32,7 @@ const dayNameToNumber = {
 // CREATE RIDE
 router.post("/create", async (req, res) => {
   try {
-    const { createdBy, isRecurring, recurringDays } = req.body;
+    const { createdBy, isRecurring, recurringDays, timeSlot } = req.body;
 
     if (!createdBy) {
       return res.status(400).json({
@@ -48,6 +48,7 @@ router.post("/create", async (req, res) => {
     }
 
     const rideTime = new Date(req.body.time);
+    const returnRideTime = req.body.returnTime ? new Date(req.body.returnTime) : null;
     const now = new Date();
 
     // Allow a 1-minute buffer for form submission time and network latency.
@@ -66,24 +67,48 @@ router.post("/create", async (req, res) => {
         for (const dayName of recurringDays) {
           const dayNum = dayNameToNumber[dayName];
           if (dayNum !== undefined) {
+            // 1. Going Ride
             let nextDate = getNextDayOfWeek(rideTime, dayNum);
-            // Add weeks
             nextDate.setDate(nextDate.getDate() + (week * 7));
-            
-            // Adjust time to match the original time
             nextDate.setHours(rideTime.getHours(), rideTime.getMinutes(), 0, 0);
 
-            const dateKey = nextDate.toDateString();
+            const dateKeyGoing = nextDate.toDateString() + "_going";
 
-            // Only create if it's in the future (or very near future) and not already added for this day
-            if (nextDate >= new Date(now.getTime() - 60000) && !createdDates.has(dateKey)) {
-              createdDates.add(dateKey);
+            if (nextDate >= new Date(now.getTime() - 60000) && !createdDates.has(dateKeyGoing)) {
+              createdDates.add(dateKeyGoing);
               const finalPrice = Number(req.body.price);
               ridesToCreate.push({
                 ...req.body,
                 price: finalPrice,
-                time: nextDate.toISOString()
+                time: nextDate.toISOString(),
+                returnTime: undefined // Remove extra returnTime field
               });
+            }
+
+            // 2. Returning Ride (if returnTime is provided)
+            if (returnRideTime) {
+              let nextReturnDate = getNextDayOfWeek(returnRideTime, dayNum);
+              nextReturnDate.setDate(nextReturnDate.getDate() + (week * 7));
+              nextReturnDate.setHours(returnRideTime.getHours(), returnRideTime.getMinutes(), 0, 0);
+
+              const dateKeyReturn = nextReturnDate.toDateString() + "_return";
+
+              if (nextReturnDate >= new Date(now.getTime() - 60000) && !createdDates.has(dateKeyReturn)) {
+                createdDates.add(dateKeyReturn);
+                const finalPrice = Number(req.body.price);
+                
+                // Swap locations and coordinates for returning ride
+                ridesToCreate.push({
+                  ...req.body,
+                  price: finalPrice,
+                  time: nextReturnDate.toISOString(),
+                  fromLocation: req.body.toLocation,
+                  toLocation: req.body.fromLocation,
+                  fromCoords: req.body.toCoords,
+                  toCoords: req.body.fromCoords,
+                  returnTime: undefined
+                });
+              }
             }
           }
         }
@@ -165,7 +190,7 @@ router.get("/all", async (req, res) => {
 // SEARCH RIDES BY LOCATION
 router.get("/search", async (req, res) => {
   try {
-    const { from, to, role, gender } = req.query;
+    const { from, to, role, gender, timeSlot } = req.query;
     const expirationThreshold = new Date(Date.now() - 30 * 60 * 1000);
 
     let filter = {
@@ -178,6 +203,10 @@ router.get("/search", async (req, res) => {
 
     if (to) {
       filter.toLocation = new RegExp(to, "i");
+    }
+
+    if (timeSlot) {
+      filter.timeSlot = timeSlot;
     }
 
     // Add role and gender filters

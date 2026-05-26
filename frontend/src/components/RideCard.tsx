@@ -26,6 +26,7 @@ export interface RideData {
   genderPreference?: string;
   fromCoords?: { lat: number; lng: number };
   toCoords?: { lat: number; lng: number };
+  timeSlot?: string;
 }
 
 interface RideCardProps {
@@ -124,7 +125,7 @@ const RideCard = ({ ride, onJoinRide }: RideCardProps) => {
               </div>
             </div>
             <div className="flex flex-col min-w-0">
-              <div className="flex items-center gap-1.5 min-w-0">
+              <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
                 <p className="text-xs font-black text-foreground truncate tracking-tight">{ride.driverName}</p>
                 {ride.driverGender && (
                   <span className={`text-[9px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider flex items-center gap-1 ${
@@ -144,6 +145,12 @@ const RideCard = ({ ride, onJoinRide }: RideCardProps) => {
                   }`}>
                     <div className={`w-1 h-1 rounded-full ${ride.driverRole.toLowerCase() === 'faculty' ? 'bg-indigo-500' : 'bg-emerald-500'}`} />
                     {ride.driverRole}
+                  </span>
+                )}
+                {ride.timeSlot && (
+                  <span className="text-[9px] px-2 py-0.5 rounded-full font-black uppercase tracking-wider flex items-center gap-1 bg-amber-100/60 text-amber-700 border border-amber-200">
+                    <Clock className="w-2.5 h-2.5 text-amber-500 shrink-0" />
+                    Slot: {ride.timeSlot}
                   </span>
                 )}
               </div>

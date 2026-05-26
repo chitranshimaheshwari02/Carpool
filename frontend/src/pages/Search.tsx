@@ -18,7 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { User as UserIcon, Users2 } from "lucide-react";
+import { User as UserIcon, Users2, Clock } from "lucide-react";
 
 const Search = () => {
   const [searchParams] = useSearchParams();
@@ -31,6 +31,7 @@ const Search = () => {
   const toQuery = searchParams.get("to") || "";
   const [roleFilter, setRoleFilter] = useState<string>("all");
   const [genderFilter, setGenderFilter] = useState<string>("all");
+  const [timeSlotFilter, setTimeSlotFilter] = useState<string>("all");
 
   useEffect(() => {
     setIsLoading(true);
@@ -41,7 +42,7 @@ const Search = () => {
 
     // If it's the search endpoint, append filters. 
     // If it's the all endpoint, we actually need to use search endpoint to apply filters.
-    if (!(fromQuery || toQuery) && (roleFilter !== "all" || genderFilter !== "all")) {
+    if (!(fromQuery || toQuery) && (roleFilter !== "all" || genderFilter !== "all" || timeSlotFilter !== "all")) {
       fetchUrl = `/api/rides/search?`;
     }
 
@@ -50,6 +51,9 @@ const Search = () => {
     }
     if (genderFilter !== "all") {
       fetchUrl += `${fetchUrl.includes('?') ? '&' : '?'}gender=${genderFilter}`;
+    }
+    if (timeSlotFilter !== "all") {
+      fetchUrl += `${fetchUrl.includes('?') ? '&' : '?'}timeSlot=${timeSlotFilter}`;
     }
 
     fetch(getApiUrl(fetchUrl))
@@ -92,6 +96,7 @@ const Search = () => {
               fromCoords: r.fromCoords,
               toCoords: r.toCoords,
               genderPreference: r.genderPreference,
+              timeSlot: r.timeSlot,
               isPassenger: r.requests?.some((req: any) => 
                 (req.requester?._id || req.requester) === user?.id && 
                 req.status === "accepted"
@@ -102,7 +107,7 @@ const Search = () => {
         }
       })
       .finally(() => setIsLoading(false));
-  }, [fromQuery, toQuery, roleFilter, genderFilter]);
+  }, [fromQuery, toQuery, roleFilter, genderFilter, timeSlotFilter]);
 
   const handleJoinRide = (rideId: string) => {
     navigate(`/ride/${rideId}`);
@@ -152,6 +157,24 @@ const Search = () => {
                 <SelectItem value="all" className="font-bold text-xs">Any Gender</SelectItem>
                 <SelectItem value="male" className="font-bold text-xs text-blue-600">Male Driver</SelectItem>
                 <SelectItem value="female" className="font-bold text-xs text-pink-600">Female Driver</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="w-full sm:w-48">
+            <span className="text-[10px] text-muted-foreground font-black uppercase tracking-widest ml-1 mb-1.5 block">Shift Slot</span>
+            <Select value={timeSlotFilter} onValueChange={setTimeSlotFilter}>
+              <SelectTrigger className="h-12 bg-secondary/50 border-border/50 rounded-2xl font-bold text-xs">
+                <div className="flex items-center gap-2">
+                  <Clock className="h-3.5 w-3.5 text-primary" />
+                  <SelectValue placeholder="Any Shift" />
+                </div>
+              </SelectTrigger>
+              <SelectContent className="rounded-2xl border-border/50 shadow-xl">
+                <SelectItem value="all" className="font-bold text-xs">Any Shift</SelectItem>
+                <SelectItem value="8:00-4:00" className="font-bold text-xs text-amber-600">8:00 AM - 4:00 PM</SelectItem>
+                <SelectItem value="9:00-5:00" className="font-bold text-xs text-indigo-600">9:00 AM - 5:00 PM</SelectItem>
+                <SelectItem value="10:00-6:00" className="font-bold text-xs text-rose-600">10:00 AM - 6:00 PM</SelectItem>
               </SelectContent>
             </Select>
           </div>

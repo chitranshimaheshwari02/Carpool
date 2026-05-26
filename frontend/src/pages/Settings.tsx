@@ -21,7 +21,8 @@ import {
   Shield,
   ShieldCheck,
   Smartphone,
-  UserCircle
+  UserCircle,
+  Clock
 } from "lucide-react";
 import {
   AlertDialog,
@@ -46,6 +47,7 @@ const Settings = () => {
     name: user?.name || "",
     phone: user?.phone || "",
     gender: user?.gender || "male",
+    timeSlot: user?.timeSlot || "",
   });
   const [isProfileUpdating, setIsProfileUpdating] = useState(false);
 
@@ -69,6 +71,7 @@ const Settings = () => {
         name: user.name,
         phone: user.phone || "",
         gender: user.gender || "male",
+        timeSlot: user.timeSlot || "",
       });
     }
   }, [user]);
@@ -195,6 +198,24 @@ const Settings = () => {
                       className="pl-10"
                       placeholder="e.g. +91 1234567890"
                     />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="timeSlot">Default Shift / Time Slot</Label>
+                  <div className="relative">
+                    <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <select
+                      id="timeSlot"
+                      value={profileData.timeSlot}
+                      onChange={(e) => setProfileData({ ...profileData, timeSlot: e.target.value })}
+                      className="w-full h-10 pl-10 pr-3 rounded-md border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
+                    >
+                      <option value="">No Default Slot</option>
+                      <option value="8:00-4:00">8:00 AM - 4:00 PM</option>
+                      <option value="9:00-5:00">9:00 AM - 5:00 PM</option>
+                      <option value="10:00-6:00">10:00 AM - 6:00 PM</option>
+                    </select>
                   </div>
                 </div>
 

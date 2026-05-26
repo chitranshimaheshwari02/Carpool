@@ -55,6 +55,7 @@ const Home = () => {
         req.status === "accepted"
       ),
       genderPreference: r.genderPreference,
+      timeSlot: r.timeSlot,
       priceComparison: (() => {
         if (!r.fromCoords || !r.toCoords || r.price === undefined) return null;
         const distance = calculateDistance(

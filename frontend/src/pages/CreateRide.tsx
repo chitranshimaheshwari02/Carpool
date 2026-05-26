@@ -29,6 +29,8 @@ const CreateRide = () => {
   const [toCoords, setToCoords] = useState<{lat: number, lng: number} | null>(null);
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
+  const [returnTime, setReturnTime] = useState("");
+  const [timeSlot, setTimeSlot] = useState("");
   const [seats, setSeats] = useState("4");
   const [price, setPrice] = useState("50");
   const { user } = useAuth();
@@ -54,6 +56,26 @@ const CreateRide = () => {
       prev.includes(day) ? prev.filter(d => d !== day) : [...prev, day]
     );
   };
+
+  const handleTimeSlotChange = (slot: string) => {
+    setTimeSlot(slot);
+    if (slot === "8:00-4:00") {
+      setTime("08:00");
+      setReturnTime("16:00");
+    } else if (slot === "9:00-5:00") {
+      setTime("09:00");
+      setReturnTime("17:00");
+    } else if (slot === "10:00-6:00") {
+      setTime("10:00");
+      setReturnTime("18:00");
+    }
+  };
+
+  useEffect(() => {
+    if (user?.timeSlot) {
+      handleTimeSlotChange(user.timeSlot);
+    }
+  }, [user?.timeSlot]);
 
   const suggestedPrice = fromCoords && toCoords 
     ? getFairPriceEstimate(calculateDistance(fromCoords.lat, fromCoords.lng, toCoords.lat, toCoords.lng))
@@ -128,6 +150,7 @@ const CreateRide = () => {
       }
 
       const dateTimeString = new Date(`${date}T${time}`).toISOString();
+      const returnDateTimeString = returnTime ? new Date(`${date}T${returnTime}`).toISOString() : undefined;
 
       const apiUrl = getApiUrl('/api/rides/create');
       const res = await fetch(apiUrl, {
@@ -139,6 +162,8 @@ const CreateRide = () => {
           fromCoords,
           toCoords,
           time: dateTimeString,
+          returnTime: returnDateTimeString,
+          timeSlot: timeSlot || undefined,
           seatsAvailable: parseInt(seats, 10),
           totalSeats: parseInt(seats, 10),
           price: Number(price),
@@ -291,7 +316,7 @@ const CreateRide = () => {
               {/* Date & Time */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-foreground">Date</label>
+                  <label className="text-sm font-medium text-foreground">{(isRecurring && timeSlot) ? "Start Date" : "Date"}</label>
                   <div className="relative">
                     <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-primary z-10" />
                     <Input
@@ -304,19 +329,21 @@ const CreateRide = () => {
                     />
                   </div>
                 </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-foreground">Time</label>
-                  <div className="relative">
-                    <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-primary z-10" />
-                    <Input
-                      type="time"
-                      value={time}
-                      onChange={(e) => setTime(e.target.value)}
-                      onClick={(e) => e.currentTarget.showPicker()}
-                      className="pl-11 h-12 bg-secondary border-0 cursor-pointer hover:bg-secondary/80 transition-colors font-medium"
-                    />
+                {!(isRecurring && timeSlot) && (
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-foreground">Time</label>
+                    <div className="relative">
+                      <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-primary z-10" />
+                      <Input
+                        type="time"
+                        value={time}
+                        onChange={(e) => setTime(e.target.value)}
+                        onClick={(e) => e.currentTarget.showPicker()}
+                        className="pl-11 h-12 bg-secondary border-0 cursor-pointer hover:bg-secondary/80 transition-colors font-medium"
+                      />
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
 
               {/* Recurring Toggle */}
@@ -357,24 +384,83 @@ const CreateRide = () => {
                 </div>
                 
                 {isRecurring && (
-                  <div className="pt-2 border-t border-border/50 animate-fade-in">
-                    <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">Select Days</label>
-                    <div className="flex flex-wrap gap-2">
-                      {daysOfWeek.map(day => (
-                        <button
-                          key={day}
-                          type="button"
-                          onClick={() => toggleDay(day)}
-                          className={`px-3 py-1.5 text-xs font-semibold rounded-full border transition-all ${
-                            recurringDays.includes(day) 
-                              ? 'bg-primary text-primary-foreground border-primary shadow-sm' 
-                              : 'bg-background text-muted-foreground border-border hover:bg-secondary'
-                          }`}
-                        >
-                          {day.substring(0, 3)}
-                        </button>
-                      ))}
+                  <div className="pt-2 border-t border-border/50 animate-fade-in space-y-4">
+                    <div>
+                      <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">Select Days</label>
+                      <div className="flex flex-wrap gap-2">
+                        {daysOfWeek.map(day => (
+                          <button
+                            key={day}
+                            type="button"
+                            onClick={() => toggleDay(day)}
+                            className={`px-3 py-1.5 text-xs font-semibold rounded-full border transition-all ${
+                              recurringDays.includes(day) 
+                                ? 'bg-primary text-primary-foreground border-primary shadow-sm' 
+                                : 'bg-background text-muted-foreground border-border hover:bg-secondary'
+                            }`}
+                          >
+                            {day.substring(0, 3)}
+                          </button>
+                        ))}
+                      </div>
                     </div>
+
+                    <div className="space-y-2 border-t border-border/55 pt-3">
+                      <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest block">Faculty Shift / Time Slot</label>
+                      <select
+                        value={timeSlot}
+                        onChange={(e) => handleTimeSlotChange(e.target.value)}
+                        className="w-full h-11 px-3 rounded-xl border-0 bg-background text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/50 cursor-pointer shadow-inner"
+                      >
+                        <option value="">No Shift Slot (Standard Recurrence)</option>
+                        <option value="8:00-4:00">8:00 AM - 4:00 PM Shift</option>
+                        <option value="9:00-5:00">9:00 AM - 5:00 PM Shift</option>
+                        <option value="10:00-6:00">10:00 AM - 6:00 PM Shift</option>
+                      </select>
+                    </div>
+
+                    {timeSlot && (
+                      <div className="grid grid-cols-2 gap-3 pt-1 animate-fade-in">
+                        <div className="space-y-1">
+                          <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest block">Going Time (Start)</label>
+                          <div className="relative">
+                            <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary z-10" />
+                            <Input
+                              type="time"
+                              value={time}
+                              onChange={(e) => setTime(e.target.value)}
+                              onClick={(e) => e.currentTarget.showPicker()}
+                              className="pl-9 h-10 bg-background border-0 cursor-pointer font-semibold text-xs rounded-xl"
+                            />
+                          </div>
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest block">Return Time (End)</label>
+                          <div className="relative">
+                            <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary z-10" />
+                            <Input
+                              type="time"
+                              value={returnTime}
+                              onChange={(e) => setReturnTime(e.target.value)}
+                              onClick={(e) => e.currentTarget.showPicker()}
+                              className="pl-9 h-10 bg-background border-0 cursor-pointer font-semibold text-xs rounded-xl"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {timeSlot && (
+                      <div className="p-3 bg-primary/5 border border-primary/10 rounded-2xl flex items-start gap-2.5 mt-2 text-left animate-fade-in">
+                        <Info className="h-4.5 w-4.5 text-primary shrink-0 mt-0.5" />
+                        <div>
+                          <p className="text-[11px] font-bold text-primary">🔄 Round Trip Shift Enabled</p>
+                           <p className="text-[9px] text-muted-foreground mt-0.5 leading-normal">
+                             Creating this recurring ride will automatically schedule **both going and returning rides** for your selected days with locations reversed in the afternoon!
+                           </p>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>

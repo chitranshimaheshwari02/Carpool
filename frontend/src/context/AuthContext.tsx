@@ -9,6 +9,7 @@ interface User {
   gender?: string;
   phone?: string;
   upiId?: string;
+  timeSlot?: string;
 }
 
 interface AuthContextType {
@@ -39,7 +40,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
               role: data.role,
               gender: data.gender,
               phone: data.phone,
-              upiId: data.upiId
+              upiId: data.upiId,
+              timeSlot: data.timeSlot
             };
             // Only update if there's a difference to avoid infinite loops
             if (JSON.stringify(updatedUser) !== JSON.stringify(user)) {

@@ -52,6 +52,11 @@ const userSchema = new mongoose.Schema({
     type: String,
     trim: true,
     lowercase: true
+  },
+  timeSlot: {
+    type: String,
+    enum: ["8:00-4:00", "9:00-5:00", "10:00-6:00"],
+    required: false
   }
 
 }, { timestamps: true });

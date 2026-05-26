@@ -523,6 +523,18 @@ const RideDetails = () => {
               </div>
             </div>
           </div>
+          {ride.timeSlot && (
+            <div className="px-4 py-2 border-b border-border bg-amber-50/50 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] px-2.5 py-1 rounded-full font-black bg-amber-100 text-amber-700 border border-amber-200 uppercase tracking-widest flex items-center gap-1">
+                  <Clock className="h-3 w-3 text-amber-500 shrink-0" /> Shift Roster: {ride.timeSlot}
+                </span>
+              </div>
+              <p className="text-[9px] text-amber-700 font-bold tracking-tight">
+                Faculty Time Slot Align
+              </p>
+            </div>
+          )}
           {ride.genderPreference && ride.genderPreference !== 'any' && (
             <div className={`px-4 py-2 border-b border-border flex items-center gap-2 ${
               ride.genderPreference === 'female' ? 'bg-pink-50/50' : 'bg-blue-50/50'
