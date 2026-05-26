@@ -9,6 +9,9 @@ const connectDB = async () => {
   }
 
   try {
+    // Disable command buffering globally so queries fail immediately instead of hanging infinitely when offline
+    mongoose.set('bufferCommands', false);
+    
     await mongoose.connect(mongoUri, {
       serverSelectionTimeoutMS: 5000, // Timeout after 5s instead of 30s
       socketTimeoutMS: 45000, // Close sockets after 45 seconds of inactivity
