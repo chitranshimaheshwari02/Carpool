@@ -9,19 +9,60 @@ import {
   Calendar, 
   ChevronLeft,
   ChevronRight,
-  Search
+  Search,
+  Trash2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "../context/AuthContext";
 import { getApiUrl } from "../apiConfig";
+import { useToast } from "@/hooks/use-toast";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 
 const RideHistory = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { toast } = useToast();
   const [rides, setRides] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'all' | 'offered' | 'taken'>('all');
+  const [isDeleteRidesDialogOpen, setIsDeleteRidesDialogOpen] = useState(false);
+  const [isDeletingRides, setIsDeletingRides] = useState(false);
+
+  const handleDeleteAllOfferedRides = async () => {
+    if (!user) return;
+
+    setIsDeletingRides(true);
+    try {
+      const res = await fetch(getApiUrl(`/api/rides/delete-all/${user.id}`), {
+        method: "DELETE",
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to delete offered rides");
+
+      toast({ 
+        title: "Offered Rides Deleted", 
+        description: data.message || "All of your offered rides have been successfully removed." 
+      });
+
+      await fetchHistory();
+    } catch (error: any) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } finally {
+      setIsDeletingRides(false);
+      setIsDeleteRidesDialogOpen(false);
+    }
+  };
 
   const fetchHistory = async () => {
     if (!user?.id) return;
@@ -117,6 +158,19 @@ const RideHistory = () => {
           </div>
         </div>
 
+        {filter === 'offered' && filteredRides.length > 0 && (
+          <div className="px-4 mb-6 animate-fade-in">
+            <Button
+              variant="destructive"
+              className="w-full rounded-[1.25rem] h-12 font-black uppercase text-[10px] tracking-widest shadow-soft hover:shadow-lg transition-all border border-destructive/10 flex items-center justify-center gap-2"
+              onClick={() => setIsDeleteRidesDialogOpen(true)}
+            >
+              <Trash2 className="h-4 w-4" />
+              Delete All Offered Rides
+            </Button>
+          </div>
+        )}
+
         {/* History List */}
         <div className="px-4 space-y-5">
           {loading ? (
@@ -205,6 +259,29 @@ const RideHistory = () => {
           )}
         </div>
       </div>
+
+      {/* Delete Offered Rides Confirmation Dialog */}
+      <AlertDialog open={isDeleteRidesDialogOpen} onOpenChange={setIsDeleteRidesDialogOpen}>
+        <AlertDialogContent className="border-none shadow-elevated">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete all offered rides?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete **all** rides you have created (both upcoming active rides and historical ones).
+              Passengers booked on any upcoming rides will be notified of the cancellation.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleDeleteAllOfferedRides} 
+              className="bg-destructive hover:bg-destructive/90 animate-pulse"
+              disabled={isDeletingRides}
+            >
+              {isDeletingRides ? "Deleting..." : "Yes, Cancel & Delete All"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Layout>
   );
 };

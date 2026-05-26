@@ -624,6 +624,57 @@ router.patch("/:rideId/requests/:requestId", async (req, res) => {
   }
 });
 
+// DELETE ALL OFFERED RIDES FOR A USER
+router.delete("/delete-all/:userId", async (req, res) => {
+  try {
+    const { userId } = req.params;
+
+    // Find all rides created by this user
+    const rides = await Ride.find({ createdBy: userId });
+
+    if (rides.length === 0) {
+      return res.status(200).json({ message: "No offered rides found to delete" });
+    }
+
+    // For each ride, notify all passengers and clean up timers
+    const notificationPromises = [];
+    for (const ride of rides) {
+      if (ride.requests && Array.isArray(ride.requests)) {
+        ride.requests.forEach(request => {
+          notificationPromises.push(
+            createAndSendNotification({
+              userId: request.requester,
+              type: "ride_request_rejected",
+              title: "Ride Cancelled",
+              message: `The ride from ${ride.fromLocation} to ${ride.toLocation} has been cancelled by the owner.`,
+              meta: { rideId: ride._id }
+            })
+          );
+        });
+      }
+      clearRideTimers(ride._id);
+    }
+
+    if (notificationPromises.length > 0) {
+      await Promise.all(notificationPromises);
+    }
+
+    // Delete all the rides
+    await Ride.deleteMany({ createdBy: userId });
+
+    res.status(200).json({ 
+      message: `Successfully deleted all ${rides.length} offered rides!`,
+      deletedCount: rides.length
+    });
+  } catch (error) {
+    console.error("[RideRoute] Error deleting all offered rides:", error);
+    res.status(500).json({
+      message: "Error deleting all offered rides",
+      error: error.message
+    });
+  }
+});
+
 // DELETE RIDE (CANCEL RIDE)
 router.delete("/:id", async (req, res) => {
   try {

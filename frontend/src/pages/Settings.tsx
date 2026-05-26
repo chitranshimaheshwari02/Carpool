@@ -64,6 +64,32 @@ const Settings = () => {
 
   // Modal State
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isDeleteRidesDialogOpen, setIsDeleteRidesDialogOpen] = useState(false);
+  const [isDeletingRides, setIsDeletingRides] = useState(false);
+
+  const handleDeleteAllOfferedRides = async () => {
+    if (!user) return;
+
+    setIsDeletingRides(true);
+    try {
+      const res = await fetch(getApiUrl(`/api/rides/delete-all/${user.id}`), {
+        method: "DELETE",
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to delete offered rides");
+
+      toast({ 
+        title: "Offered Rides Deleted", 
+        description: data.message || "All of your offered rides have been successfully removed." 
+      });
+    } catch (error: any) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } finally {
+      setIsDeletingRides(false);
+      setIsDeleteRidesDialogOpen(false);
+    }
+  };
 
   useEffect(() => {
     if (user) {
@@ -374,21 +400,41 @@ const Settings = () => {
 
         {/* Danger Zone */}
         <section className="pt-8 border-t border-border animate-in fade-in slide-in-from-bottom-2 duration-300 delay-[350ms]">
-          <div className="bg-destructive/5 rounded-2xl p-6 border border-destructive/10 space-y-4">
+          <div className="bg-destructive/5 rounded-2xl p-6 border border-destructive/10 space-y-6">
             <div className="flex items-center gap-2">
               <Trash2 className="h-5 w-5 text-destructive" />
               <h2 className="text-lg font-bold text-destructive">Danger Zone</h2>
             </div>
-            <p className="text-sm text-muted-foreground">
-              Permanently delete your account and all associated data. This action cannot be undone.
-            </p>
-            <Button 
-              variant="destructive" 
-              className="w-full sm:w-auto"
-              onClick={() => setIsDeleteDialogOpen(true)}
-            >
-              Delete My Account
-            </Button>
+            
+            {/* Delete Rides Block */}
+            <div className="space-y-3 pb-6 border-b border-destructive/10">
+              <h3 className="text-sm font-bold text-destructive">Delete All Offered Rides</h3>
+              <p className="text-xs text-muted-foreground">
+                Cancel and delete all rides that you have created. Any passengers with accepted or pending bookings will be notified, and all active tracking timers will be cleared.
+              </p>
+              <Button 
+                variant="destructive" 
+                className="w-full sm:w-auto"
+                onClick={() => setIsDeleteRidesDialogOpen(true)}
+              >
+                Delete All Offered Rides
+              </Button>
+            </div>
+
+            {/* Delete Account Block */}
+            <div className="space-y-3">
+              <h3 className="text-sm font-bold text-destructive">Delete Account</h3>
+              <p className="text-xs text-muted-foreground">
+                Permanently delete your account and all associated data. This action cannot be undone.
+              </p>
+              <Button 
+                variant="destructive" 
+                className="w-full sm:w-auto opacity-80 hover:opacity-100"
+                onClick={() => setIsDeleteDialogOpen(true)}
+              >
+                Delete My Account
+              </Button>
+            </div>
           </div>
         </section>
       </div>
@@ -407,6 +453,29 @@ const Settings = () => {
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={handleDeleteAccount} className="bg-destructive hover:bg-destructive/90">
               Yes, Delete Everything
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Delete Offered Rides Confirmation Dialog */}
+      <AlertDialog open={isDeleteRidesDialogOpen} onOpenChange={setIsDeleteRidesDialogOpen}>
+        <AlertDialogContent className="border-none shadow-elevated">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete all offered rides?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete **all** rides you have created (both upcoming active rides and historical ones).
+              Passengers booked on any upcoming rides will be notified of the cancellation.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleDeleteAllOfferedRides} 
+              className="bg-destructive hover:bg-destructive/90 animate-pulse"
+              disabled={isDeletingRides}
+            >
+              {isDeletingRides ? "Deleting..." : "Yes, Cancel & Delete All"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
