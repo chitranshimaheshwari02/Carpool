@@ -4,6 +4,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Link, useNavigate } from "react-router-dom";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useNotifications } from "../context/NotificationContext";
+import { formatDate } from "../utils/dateUtils";
 
 interface HeaderProps {
   userName?: string;
@@ -41,7 +42,7 @@ const Header = ({ userName = "Guest", userAvatar, showNotification = true }: Hea
     if (minutes < 60) return `${minutes}m ago`;
     const hours = Math.floor(minutes / 60);
     if (hours < 24) return `${hours}h ago`;
-    return new Date(date).toLocaleDateString();
+    return formatDate(date);
   };
 
   return (

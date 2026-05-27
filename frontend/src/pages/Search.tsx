@@ -11,6 +11,7 @@ import { getApiUrl } from "../apiConfig";
 
 
 import { calculateDistance, getFairPriceEstimate } from "../utils/fareUtils";
+import { formatDate } from "../utils/dateUtils";
 import {
   Select,
   SelectContent,
@@ -86,7 +87,7 @@ const Search = () => {
               isVerified: true,
               source: r.fromLocation,
               destination: r.toLocation,
-              date: dateObj.toLocaleDateString(),
+              date: formatDate(dateObj),
               time: dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
               availableSeats: r.seatsAvailable,
               totalSeats: r.totalSeats || 4,

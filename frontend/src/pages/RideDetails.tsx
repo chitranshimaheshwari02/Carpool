@@ -27,6 +27,7 @@ import { calculateDistance, getFairPriceEstimate, getPriceStatus } from "../util
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "../context/AuthContext";
 import { getApiUrl } from "../apiConfig";
+import { formatDate } from "../utils/dateUtils";
 
 import {
   Dialog,
@@ -349,7 +350,7 @@ const RideDetails = () => {
 
   const rideTime = ride.time || new Date().toISOString();
   const dateObj = new Date(rideTime);
-  const formattedDate = dateObj.toLocaleDateString();
+  const formattedDate = formatDate(dateObj);
   const formattedTime = dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
   const pendingRequests = (ride.requests || [])

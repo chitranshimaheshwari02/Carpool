@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "../context/AuthContext";
 import { getApiUrl } from "../apiConfig";
 import { calculateDistance, getFairPriceEstimate, getPriceStatus } from "../utils/fareUtils";
+import { formatDate } from "../utils/dateUtils";
 import { 
   ChevronLeft,
   ChevronRight,
@@ -43,7 +44,7 @@ const Home = () => {
       isVerified: true, 
       source: r.fromLocation,
       destination: r.toLocation,
-      date: dateObj.toLocaleDateString(),
+      date: formatDate(dateObj),
       time: dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       availableSeats: r.seatsAvailable,
       totalSeats: r.totalSeats || 4,

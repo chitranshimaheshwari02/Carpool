@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { CheckCircle2, Clock, Trash2, Info, ArrowLeft, BellOff } from "lucide-react";
 import { useNotifications } from "../context/NotificationContext";
 import { useAuth } from "../context/AuthContext";
+import { formatDate } from "../utils/dateUtils";
 
 const Notifications = () => {
   const { notifications, markAsRead, fetchNotifications } = useNotifications();
@@ -40,7 +41,7 @@ const Notifications = () => {
     if (minutes < 60) return `${minutes}m ago`;
     const hours = Math.floor(minutes / 60);
     if (hours < 24) return `${hours}h ago`;
-    return new Date(date).toLocaleDateString();
+    return formatDate(date);
   };
 
   const handleNotificationClick = (notif: any) => {
