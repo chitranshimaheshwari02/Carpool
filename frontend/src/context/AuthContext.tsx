@@ -9,6 +9,7 @@ interface User {
   gender?: string;
   phone?: string;
   upiId?: string;
+  vehicleNumber?: string;
   timeSlot?: string;
 }
 
@@ -41,6 +42,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
               gender: data.gender,
               phone: data.phone,
               upiId: data.upiId,
+              vehicleNumber: data.vehicleNumber,
               timeSlot: data.timeSlot
             };
             // Only update if there's a difference to avoid infinite loops

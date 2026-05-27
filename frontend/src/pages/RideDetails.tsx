@@ -636,6 +636,14 @@ const RideDetails = () => {
                     <span className="verified-badge inline-flex capitalize w-fit">
                       {ride.createdBy?.role || "student"}
                     </span>
+                    {(ride.vehicleNumber || ride.createdBy?.vehicleNumber) && (
+                      <div className="flex items-center gap-2 mt-1 w-fit">
+                        <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5 bg-secondary/60 px-2.5 py-1 rounded-full border border-border/40">
+                          <Car className="h-3 w-3 text-primary shrink-0" />
+                          Vehicle: <span className="text-foreground">{ride.vehicleNumber || ride.createdBy?.vehicleNumber}</span>
+                        </span>
+                      </div>
+                    )}
                     {hasBeenAccepted && ride.createdBy?.phone && (
                       <div className="flex items-center gap-2 group animate-in fade-in slide-in-from-left-1 duration-300">
                         <span className="text-xs font-medium text-primary flex items-center gap-1">

@@ -222,7 +222,7 @@ const RideHistory = () => {
                            <Car className="h-3.5 w-3.5 text-primary" />
                          </div>
                          <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest truncate max-w-[120px]">
-                           {ride.vehicleDetails || "Standard Ride"}
+                           {ride.vehicleNumber || ride.vehicleDetails || "Standard Ride"}
                          </span>
                       </div>
                       <div className="flex items-center gap-1 text-primary group-hover:translate-x-1 transition-transform">

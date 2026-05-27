@@ -14,7 +14,7 @@ const {
 
 const router = express.Router();
 const RIDE_POPULATE = [
-  { path: "createdBy", select: "name email role gender phone upiId" },
+  { path: "createdBy", select: "name email role gender phone upiId vehicleNumber" },
   { path: "requests.requester", select: "name email role gender phone upiId" }
 ];
 

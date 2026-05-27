@@ -135,6 +135,7 @@ router.post("/verify-otp", async (req, res) => {
         gender: user.gender,
         phone: user.phone,
         upiId: user.upiId,
+        vehicleNumber: user.vehicleNumber,
         timeSlot: user.timeSlot
       }
     });
@@ -184,6 +185,7 @@ router.post("/login", async (req, res) => {
         gender: user.gender,
         phone: user.phone,
         upiId: user.upiId,
+        vehicleNumber: user.vehicleNumber,
         timeSlot: user.timeSlot
       }
     });
@@ -258,6 +260,7 @@ router.put("/:id", async (req, res) => {
       }
     }
     if (req.body.upiId !== undefined) user.upiId = req.body.upiId;
+    if (req.body.vehicleNumber !== undefined) user.vehicleNumber = req.body.vehicleNumber;
     if (req.body.timeSlot !== undefined) user.timeSlot = req.body.timeSlot;
 
     await user.save();
@@ -272,6 +275,7 @@ router.put("/:id", async (req, res) => {
         gender: user.gender,
         phone: user.phone,
         upiId: user.upiId,
+        vehicleNumber: user.vehicleNumber,
         timeSlot: user.timeSlot
       }
     });

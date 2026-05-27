@@ -36,6 +36,7 @@ const CreateRide = () => {
   const { user } = useAuth();
   const [genderPreference, setGenderPreference] = useState("any");
   const [upiId, setUpiId] = useState(user?.upiId || "");
+  const [vehicleNumber, setVehicleNumber] = useState(user?.vehicleNumber || "");
   const [isRecurring, setIsRecurring] = useState(false);
   const [recurringDays, setRecurringDays] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -47,7 +48,10 @@ const CreateRide = () => {
     if (user?.upiId) {
       setUpiId(user.upiId);
     }
-  }, [user?.upiId]);
+    if (user?.vehicleNumber) {
+      setVehicleNumber(user.vehicleNumber);
+    }
+  }, [user?.upiId, user?.vehicleNumber]);
 
   const daysOfWeek = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
@@ -169,6 +173,7 @@ const CreateRide = () => {
           price: Number(price),
           genderPreference,
           upiId: upiId || user?.upiId,
+          vehicleNumber: vehicleNumber || user?.vehicleNumber,
           createdBy: user.id,
           isRecurring,
           recurringDays
@@ -543,6 +548,26 @@ const CreateRide = () => {
                     "🛡️ Restricted to Female passengers"}
                 </p>
               </div>
+
+               {/* Vehicle Number */}
+               <div className="space-y-4">
+                 <div className="flex items-center justify-between">
+                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] ml-1">Vehicle Number</label>
+                    <span className="text-[10px] font-bold text-primary bg-primary/5 px-2 py-0.5 rounded-full">Campus Ride</span>
+                 </div>
+                 <div className="relative">
+                   <Car className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-primary" />
+                   <Input
+                     placeholder="e.g. UK07AB1234"
+                     value={vehicleNumber}
+                     onChange={(e) => setVehicleNumber(e.target.value.toUpperCase())}
+                     className="pl-11 h-12 bg-secondary border-0 font-medium"
+                   />
+                 </div>
+                 <p className="text-[9px] text-muted-foreground/70 font-bold uppercase tracking-wider px-1 leading-relaxed">
+                   🔒 Defaults to your profile vehicle number. You can change it for this specific ride if needed.
+                 </p>
+               </div>
 
                {/* Payment UPI ID */}
                <div className="space-y-4">
