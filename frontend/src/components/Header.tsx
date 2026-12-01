@@ -1,10 +1,26 @@
-import { Bell, CheckCircle2, Clock, Trash2, Info, Car } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  Bell,
+  CheckCircle2,
+  Clock,
+  Trash2,
+  Info,
+  Car,
+  Sun,
+  Moon,
+  Home,
+  Search,
+  PlusCircle,
+  List,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useTheme } from "next-themes";
 import { useNotifications } from "../context/NotificationContext";
 import { formatDate } from "../utils/dateUtils";
+import { cn } from "@/lib/utils";
 
 interface HeaderProps {
   userName?: string;
@@ -12,10 +28,26 @@ interface HeaderProps {
   showNotification?: boolean;
 }
 
+const desktopNavItems = [
+  { icon: Home, label: "Home", path: "/" },
+  { icon: Search, label: "Search", path: "/search" },
+  { icon: List, label: "Board", path: "/board" },
+  { icon: PlusCircle, label: "Offer Ride", path: "/create-ride", isCta: true },
+];
+
 const Header = ({ userName = "Guest", userAvatar, showNotification = true }: HeaderProps) => {
   const initials = (userName || "Guest").split(' ').filter(Boolean).map(n => n[0]).join('').toUpperCase() || "G";
   const { notifications, unreadCount, markAsRead } = useNotifications();
   const navigate = useNavigate();
+  const location = useLocation();
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const isDark = mounted && resolvedTheme === "dark";
 
   const getIcon = (type: string) => {
     switch (type) {
@@ -46,42 +78,93 @@ const Header = ({ userName = "Guest", userAvatar, showNotification = true }: Hea
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-md border-b border-border">
-      <div className="container flex items-center justify-between h-16 px-4">
-        <Link to="/" className="flex items-center gap-2">
-          <div className="w-9 h-9 rounded-xl bg-gradient-primary flex items-center justify-center">
+    <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-border/70">
+      <div className="container flex items-center justify-between h-16 px-4 gap-4">
+        <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
+          <div className="w-9 h-9 rounded-xl bg-gradient-primary flex items-center justify-center shadow-md shadow-primary/25 transition-transform duration-200 group-hover:scale-105">
             <Car className="h-5 w-5 text-primary-foreground" />
           </div>
           <div className="flex flex-col justify-center">
             <h1 className="text-xl font-extrabold tracking-[-0.04em] leading-none mb-0.5">
               <span className="text-gradient-primary">Smart</span>
-              <span className="font-medium text-foreground/80">pool</span>
+              <span className="font-semibold text-foreground/85">pool</span>
             </h1>
-            <p className="text-[9px] text-muted-foreground font-semibold uppercase tracking-widest pl-[1px]">Campus Rides</p>
+            <p className="text-[9px] text-muted-foreground font-semibold uppercase tracking-widest pl-[1px] flex items-center gap-1">
+              <span className="inline-block w-1.5 h-1.5 rounded-full bg-accent" />
+              Campus Rides
+            </p>
           </div>
         </Link>
 
-        <div className="flex items-center gap-3">
+        {/* Cleaner Desktop Floating Pill Navigation */}
+        <nav
+          aria-label="Primary navigation"
+          className="hidden md:flex items-center gap-1 p-1 rounded-full bg-secondary/70 border border-border/60 shadow-soft"
+        >
+          {desktopNavItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = location.pathname === item.path;
+
+            return (
+              <Link
+                key={item.path}
+                to={item.path}
+                className={cn(
+                  "flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-200",
+                  isActive
+                    ? item.isCta
+                      ? "bg-gradient-accent text-accent-foreground shadow-sm shadow-accent/25"
+                      : "bg-primary text-primary-foreground shadow-sm shadow-primary/25"
+                    : item.isCta
+                      ? "text-accent hover:bg-accent/10"
+                      : "text-muted-foreground hover:text-foreground hover:bg-background/70"
+                )}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="flex items-center gap-2 shrink-0">
+          {/* Quick Light/Dark Mode Toggle */}
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            onClick={() => setTheme(isDark ? "light" : "dark")}
+            className="rounded-full h-9 w-9 text-muted-foreground hover:text-foreground hover:bg-secondary/80"
+          >
+            {isDark ? <Sun className="h-4 w-4 text-warning" /> : <Moon className="h-4 w-4" />}
+          </Button>
+
           {showNotification && (
             <Popover>
               <PopoverTrigger asChild>
-                <Button variant="ghost" size="icon" className="relative">
-                  <Bell className="h-5 w-5" />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Notifications"
+                  className="relative rounded-full h-9 w-9 text-muted-foreground hover:text-foreground hover:bg-secondary/80"
+                >
+                  <Bell className="h-4 w-4" />
                   {unreadCount > 0 && (
-                    <span className="absolute top-2 right-2 w-2 h-2 bg-accent rounded-full animate-pulse-soft" />
+                    <span className="absolute top-2 right-2 w-2 h-2 bg-accent rounded-full animate-pulse-soft ring-2 ring-background" />
                   )}
                 </Button>
               </PopoverTrigger>
-              <PopoverContent align="end" className="w-80 p-0 mr-4">
-                <div className="flex items-center justify-between px-4 py-3 border-b">
+              <PopoverContent align="end" className="w-80 p-0 mr-4 rounded-2xl overflow-hidden shadow-elevated">
+                <div className="flex items-center justify-between px-4 py-3 border-b bg-secondary/30">
                   <h3 className="font-semibold text-sm">Notifications</h3>
-                  {unreadCount > 0 && <span className="text-xs text-primary font-medium">{unreadCount} New</span>}
+                  {unreadCount > 0 && <span className="text-xs text-primary font-semibold">{unreadCount} New</span>}
                 </div>
                 <div className="flex flex-col max-h-[300px] overflow-y-auto">
                   {notifications.length > 0 ? (
                     notifications.map((notif) => (
-                      <div 
-                        key={notif._id} 
+                      <div
+                        key={notif._id}
                         className={`flex items-start gap-3 p-4 border-b hover:bg-muted/50 transition-colors cursor-pointer ${!notif.isRead ? 'bg-primary/5' : ''}`}
                         onClick={() => {
                           markAsRead(notif._id);
@@ -107,9 +190,9 @@ const Header = ({ userName = "Guest", userAvatar, showNotification = true }: Hea
                   )}
                 </div>
                 <div className="p-2 border-t text-center bg-muted/20">
-                  <Button 
-                    variant="ghost" 
-                    className="w-full text-xs h-8 font-semibold text-primary hover:text-primary hover:bg-primary/10" 
+                  <Button
+                    variant="ghost"
+                    className="w-full text-xs h-8 font-semibold text-primary hover:text-primary hover:bg-primary/10 rounded-xl"
                     size="sm"
                     onClick={() => navigate("/notifications")}
                   >
@@ -119,11 +202,11 @@ const Header = ({ userName = "Guest", userAvatar, showNotification = true }: Hea
               </PopoverContent>
             </Popover>
           )}
-          
-          <Link to="/profile">
-            <Avatar className="h-9 w-9 ring-2 ring-primary/20 transition-shadow hover:ring-primary/40">
+
+          <Link to="/profile" aria-label="Profile">
+            <Avatar className="h-9 w-9 ring-2 ring-primary/25 transition-all hover:ring-primary/60">
               <AvatarImage src={userAvatar} alt={userName} />
-              <AvatarFallback className="bg-primary/10 text-primary text-sm font-semibold">
+              <AvatarFallback className="bg-primary/15 text-primary text-sm font-bold">
                 {initials}
               </AvatarFallback>
             </Avatar>

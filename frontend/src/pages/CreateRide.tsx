@@ -211,7 +211,16 @@ const CreateRide = () => {
     }
   };
 
-  const isFormReady = source && destination && fromCoords && toCoords && date && time && seats && price;
+  const missingRequirements = [
+    !source ? "Pickup location" : !fromCoords ? "Pin Pickup on Map" : null,
+    !destination ? "Drop-off location" : !toCoords ? "Pin Drop-off on Map" : null,
+    !date ? "Date" : null,
+    !time ? "Time" : null,
+    !seats ? "Seats" : null,
+    price === "" ? "Price" : null,
+  ].filter(Boolean) as string[];
+
+  const isFormReady = missingRequirements.length === 0;
 
   return (
     <Layout userName={user?.name || "Student"} showNav={false}>
@@ -597,11 +606,17 @@ const CreateRide = () => {
                 </div>
               </div>
 
+              {!isFormReady && (
+                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-700 dark:text-amber-300 font-medium">
+                  Still needed before publishing: <span className="font-bold">{missingRequirements.join(" · ")}</span>
+                </div>
+              )}
+
               <Button 
                 type="submit" 
                 className="w-full h-12 mt-4" 
                 size="lg"
-                disabled={isLoading || !isFormReady}
+                disabled={isLoading}
               >
                 {isLoading ? (
                   <span className="animate-pulse">Creating ride...</span>

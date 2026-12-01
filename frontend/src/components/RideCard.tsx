@@ -52,7 +52,7 @@ const RideCard = ({ ride, onJoinRide }: RideCardProps) => {
 
   return (
     <Card 
-      className="premium-card rounded-[2.5rem] overflow-hidden hover:border-primary/40 cursor-pointer active:scale-[0.98] transition-all bg-white/60 backdrop-blur-md border-white/40 flex flex-col h-full group shadow-lg hover:shadow-2xl"
+      className="premium-card rounded-[2.5rem] overflow-hidden hover:border-primary/40 cursor-pointer active:scale-[0.98] transition-all bg-card/85 dark:bg-card/80 backdrop-blur-md border-border/60 flex flex-col h-full group shadow-lg hover:shadow-2xl"
       onClick={() => onJoinRide?.(ride.id)}
     >
       <CardContent className="p-7 flex flex-col h-full space-y-6">

@@ -21,7 +21,7 @@ const Layout = ({
   return (
     <div className="min-h-screen bg-background">
       {showHeader && <Header userName={userName} userAvatar={userAvatar} />}
-      <main className={`${showNav ? 'pb-24' : ''}`}>
+      <main className={`${showNav ? 'pb-28 md:pb-10' : ''}`}>
         {children}
       </main>
       {showNav && <BottomNav />}
