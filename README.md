@@ -8,9 +8,6 @@ SmartPool is a community-driven carpooling platform designed to make campus trav
 ## 🌍 Purpose
 The goal of SmartPool is to provide a reliable and verified environment for campus members to share rides. Whether you are a student heading home for the weekend or a faculty member commuting daily, SmartPool helps you find or offer rides within a trusted circle.
 
-## 🔗 Website Link
-**Access the platform here:** [https://carpool-frontend-2r6u.onrender.com/](https://carpool-frontend-2r6u.onrender.com/)
-
 ## 📖 How to Use SmartPool
 
 ### 1. Join the Community
