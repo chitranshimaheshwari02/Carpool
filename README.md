@@ -1,3 +1,6 @@
+# Carpool
+A full-stack ride-sharing platform for students and faculty, featuring secure authentication and institutional verification.
+
 # 🚗 SmartPool - Campus Ride Sharing Platform
 
 SmartPool is a community-driven carpooling platform designed to make campus travel easier, cheaper, and safer for **students and faculty**. By connecting people traveling on the same routes, SmartPool helps reduce traffic, save money, and build a stronger campus community.
